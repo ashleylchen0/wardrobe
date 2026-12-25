@@ -22,10 +22,11 @@ export const config = {
   /*
    * Everything is protected except the login screen itself and Next's own
    * static assets — including /api/photo, which is the whole reason the Blob
-   * store stays private.
+   * store stays private. The other exception is /api/export, matched exactly,
+   * which checks its own bearer key instead of the session cookie.
    *
    * Note this is `proxy.ts`, not `middleware.ts`: Next 16 renamed the
    * convention and the exported function. It runs on the Node.js runtime.
    */
-  matcher: ["/((?!login|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!login|_next/static|_next/image|favicon.ico|api/export$).*)"],
 };
