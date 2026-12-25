@@ -352,3 +352,31 @@ export async function getLedgerItems() {
 }
 
 export type LedgerItem = Awaited<ReturnType<typeof getLedgerItems>>[number];
+
+/**
+ * The catalogue as `/api/export` hands it out. Deliberately narrower than the
+ * Ledger's query: costs, notes and photo paths stay behind the login.
+ */
+export async function getExportItems() {
+  return db
+    .select({
+      name: items.name,
+      brand: items.brand,
+      category: items.category,
+      tags: items.tags,
+      status: items.status,
+      acquiredOn: items.acquiredOn,
+      acquiredPrecision: items.acquiredPrecision,
+      wornOn: sql<string[]>`
+        coalesce(
+          array_agg(${wears.wornOn}::text order by ${wears.wornOn})
+            filter (where ${wears.id} is not null),
+          '{}'
+        )
+      `,
+    })
+    .from(items)
+    .leftJoin(wears, eq(wears.itemId, items.id))
+    .groupBy(items.id)
+    .orderBy(asc(items.name));
+}
